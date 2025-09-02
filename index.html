@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jervis AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: url('https://i.imgur.com/vHq0F2c.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hologram-panel {
+            width: 90%;
+            max-width: 450px;
+            height: 95vh;
+            max-height: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(25px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transform: scale(0.95);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .top-bar .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            gap: 8px;
+        }
+        .top-bar .nav-links {
+            display: flex;
+            gap: 16px;
+        }
+
+        .hologram-container-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            flex-grow: 1;
+        }
+        .jervis-avatar {
+            width: 200px;
+            height: 200px;
+            background: url('https://i.imgur.com/cE0GjD0.png') no-repeat center center;
+            background-size: contain;
+            margin-bottom: 20px;
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .info-panels {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            gap: 10px;
+            padding: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 20px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background-color: #007bff;
+            align-self: flex-end;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .jervis-message {
+            background-color: #e2e8f0;
+            align-self: flex-start;
+            color: black;
+            border-bottom-left-radius: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .jervis-message .message-text {
+            flex-grow: 1;
+        }
+        .jervis-message .speaker-icon {
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .input-container input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            padding: 10px;
+        }
+        .input-container button {
+            background-color: #00ffff;
+            color: black;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .input-container button:hover {
+            transform: scale(1.1);
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00ffff;
+            text-align: center;
+            z-index: 1000;
+            max-width: 80%;
+            font-size: 1.2rem;
+            color: white;
+            display: none;
+        }
+
+        .message-box p {
+            margin-bottom: 15px;
+        }
+
+        .message-box button {
+            background-color: #00ffff;
+            color: black;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #fff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hologram-panel">
+    <div class="top-bar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM15.5 15.5H8.5V8.5H15.5V15.5ZM12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4Z" fill="white"/>
+            </svg>
+            LOGO
+        </div>
+        <div class="nav-links text-sm">
+            <span>Hows</span>
+            <span>Mains</span>
+            <span>Mestum</span>
+        </div>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 18H21V16H3V18ZM3 13H21V11H3V13ZM3 6V8H21V6H3Z" fill="white"/>
+        </svg>
+    </div>
+
+    <div class="hologram-container-main">
+        <div class="jervis-avatar"></div>
+        <div class="info-panels">
+            <div class="info-panel">
+                <div class="text-xl font-bold">95%</div>
+                <div class="text-xs text-gray-400">SYSTEM UPTIME</div>
+            </div>
+            <div class="info-panel">
+                <div class="text-xl font-bold">8%</div>
+                <div class="text-xs text-gray-400">CPU LOAD</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chat-container">
+        <div class="jervis-message message">
+            <span class="message-text">नमस्ते, मैं जर्विस हूँ। मैं आपकी क्या मदद कर सकता हूँ?</span>
+            <svg class="speaker-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-text="नमस्ते, मैं जर्विस हूँ। मैं आपकी क्या मदद कर सकता हूँ?">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+        </div>
+    </div>
+    
+    <div class="input-container">
+        <button id="mic-button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mic"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+        <input type="text" id="text-input" placeholder="Text...">
+        <button id="send-button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+    </div>
+</div>
+
+<div id="message-box" class="message-box">
+    <p id="message-text"></p>
+    <button onclick="hideMessageBox()">ठीक है</button>
+</div>
+
+<div id="loading-spinner" class="loading-container">
+    <div class="spinner"></div>
+</div>
+
+<script type="module">
+    // Firebase SDK imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    let app, auth, db, userId;
+    let synth = window.speechSynthesis;
+    let utterance = new SpeechSynthesisUtterance();
+    let isListening = false;
+    let recognition;
+
+    async function initializeFirebase() {
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            userId = auth.currentUser?.uid || crypto.randomUUID();
+        } catch (error) {
+            console.error("Firebase: Error during sign-in:", error);
+        }
+    }
+
+    const chatContainer = document.getElementById('chat-container');
+    const textInput = document.getElementById('text-input');
+    const sendButton = document.getElementById('send-button');
+    const micButton = document.getElementById('mic-button');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const messageBox = document.getElementById('message-box');
+    const messageText = document.getElementById('message-text');
+
+    const API_KEY = "AIzaSyDME0J1ONDXdXy1D8EFKxIz5S_vQ8S3P50";
+    const MODEL_NAME = "gemini-2.5-flash-preview-05-20";
+
+    function showMessageBox(message) {
+        messageText.textContent = message;
+        messageBox.style.display = 'block';
+    }
+
+    function hideMessageBox() {
+        messageBox.style.display = 'none';
+    }
+
+    function showLoadingSpinner() {
+        loadingSpinner.style.display = 'flex';
+    }
+
+    function hideLoadingSpinner() {
+        loadingSpinner.style.display = 'none';
+    }
+
+    function speak(text) {
+        if (synth.speaking) {
+            synth.cancel();
+        }
+        utterance.text = text;
+        utterance.lang = 'hi-IN';
+        synth.speak(utterance);
+    }
+
+    function addMessageToChat(message, sender) {
+        const messageElement = document.createElement('div');
+        messageElement.classList.add('message');
+
+        if (sender === 'user') {
+            messageElement.classList.add('user-message');
+            messageElement.textContent = message;
+        } else {
+            messageElement.classList.add('jervis-message');
+            const messageTextSpan = document.createElement('span');
+            messageTextSpan.classList.add('message-text');
+            messageTextSpan.textContent = message;
+            
+            const speakerIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            speakerIcon.classList.add('speaker-icon');
+            speakerIcon.setAttribute("width", "24");
+            speakerIcon.setAttribute("height", "24");
+            speakerIcon.setAttribute("viewBox", "0 0 24 24");
+            speakerIcon.setAttribute("fill", "none");
+            speakerIcon.setAttribute("stroke", "currentColor");
+            speakerIcon.setAttribute("stroke-width", "2");
+            speakerIcon.setAttribute("stroke-linecap", "round");
+            speakerIcon.setAttribute("stroke-linejoin", "round");
+            speakerIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+            speakerIcon.dataset.text = message;
+
+            messageElement.appendChild(messageTextSpan);
+            messageElement.appendChild(speakerIcon);
+            speak(message);
+        }
+        
+        chatContainer.appendChild(messageElement);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+        if (!text.trim()) return;
+
+        addMessageToChat(text, 'user');
+        textInput.value = '';
+
+        try {
+            await addDoc(collection(db, `artifacts/${appId}/public/data/messages`), {
+                text: text,
+                sender: userId,
+                timestamp: Date.now()
+            });
+        } catch (e) {
+            console.error("Error adding document to Firestore: ", e);
+        }
+        
+        showLoadingSpinner();
+
+        try {
+            const payload = {
+                contents: [{ parts: [{ text: text }] }],
+                systemInstruction: {
+                    parts: [{ text: "आप एक सहायक और मैत्रीपूर्ण आवाज सहायक हैं जिसका नाम जर्विस है। अपने जवाबों को संक्षिप्त रखें। URL या HTML टैग शामिल न करें।" }]
+                }
+            };
+            
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`;
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API call failed with status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (replyText) {
+                addMessageToChat(replyText, 'jervis');
+            } else {
+                throw new Error("Invalid response from API");
+            }
+        } catch (error) {
+            console.error("Error generating AI response:", error);
+            addMessageToChat("क्षमा करें, मैं अभी प्रतिक्रिया नहीं पा सका। कृपया पुनः प्रयास करें।", 'jervis');
+        } finally {
+            hideLoadingSpinner();
+        }
+    }
+
+    sendButton.addEventListener('click', () => {
+        sendMessage(textInput.value);
+    });
+
+    textInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            sendMessage(textInput.value);
+        }
+    });
+
+    micButton.addEventListener('click', () => {
+        if (!('webkitSpeechRecognition' in window)) {
+            showMessageBox("भाषण पहचान इस ब्राउज़र में समर्थित नहीं है। कृपया Chrome का उपयोग करें।");
+            return;
+        }
+
+        if (isListening) {
+            recognition.stop();
+            isListening = false;
+            micButton.style.backgroundColor = '#00ffff';
+            addMessageToChat("जर्विस अब नहीं सुन रहा है।", 'jervis');
+            return;
+        }
+
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.lang = 'hi-IN';
+
+        recognition.onstart = function() {
+            isListening = true;
+            micButton.style.backgroundColor = '#ff00ff';
+            addMessageToChat("जर्विस सुन रहा है...", 'jervis');
+        };
+
+        recognition.onresult = function(event) {
+            const transcript = event.results[event.results.length - 1][0].transcript;
+            console.log("Transcript:", transcript);
+            sendMessage(transcript);
+        };
+
+        recognition.onerror = function(event) {
+            console.error("भाषण पहचान त्रुटि:", event.error);
+            isListening = false;
+            micButton.style.backgroundColor = '#00ffff';
+            addMessageToChat("क्षमा करें, मेरे वॉइस इनपुट में दिक्कत आ रही है।", 'jervis');
+        };
+
+        recognition.onend = function() {
+            if (isListening) {
+                recognition.start();
+            }
+        };
+
+        recognition.start();
+    });
+
+    chatContainer.addEventListener('click', (event) => {
+        if (event.target.closest('.speaker-icon')) {
+            const textToSpeak = event.target.closest('.speaker-icon').dataset.text;
+            if (textToSpeak) {
+                speak(textToSpeak);
+            }
+        }
+    });
+
+    window.onload = function() {
+        initializeFirebase();
+    };
+
+</script>
+
+</body>
+</html>
+
